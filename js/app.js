@@ -1,7 +1,8 @@
 import { showGame, showGames, showMessage } from "./pages.js";
 
 const games = [
-  { slug: "mgm", name: "MGM" }
+  { slug: "mgm", name: "MGM" },
+  { slug: "test-game", name: "Test Game" }
 ];
 
 let latestVisit = 0;
