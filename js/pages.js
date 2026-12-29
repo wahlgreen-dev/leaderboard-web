@@ -1,4 +1,4 @@
-import { getGame, getLeaderboard } from "./api.js";
+import { getCachedGame, getCachedLeaderboard, getGame, getLeaderboard } from "./api.js";
 import { formatAge, formatValue } from "./format.js";
 
 const main = document.querySelector("main");
@@ -50,6 +50,7 @@ export function showMessage(message) {
 }
 
 export function showGames(games) {
+  document.title = "Leaderboards";
   const list = document.createElement("ul");
   for (const game of games) {
     const item = document.createElement("li");
@@ -60,8 +61,49 @@ export function showGames(games) {
   main.replaceChildren(createElement("h1", "Leaderboards"), list);
 }
 
-export async function showGame(gameSlug, boardSlug) {
-  const game = await getGame(gameSlug);
+function findBoard(game, boardSlug) {
+  if (!boardSlug)
+    return game.boards[0];
+
+  return game.boards.find(board => board.slug === boardSlug);
+}
+
+function renderGame(game, board, content) {
+  main.replaceChildren(createLink("All games", "/"), createElement("h1", game.name));
+  if (game.boards.length > 1)
+    main.append(createTabs(game, board));
+
+  main.append(content);
+}
+
+function createScores(leaderboard, format) {
+  if (leaderboard.entries.length === 0)
+    return createElement("p", "No scores yet");
+
+  return createTable(leaderboard.entries, format);
+}
+
+async function refreshLeaderboard(game, board, cached) {
+  try {
+    return await getLeaderboard(game.slug, board.slug);
+  } catch (error) {
+    if (cached)
+      return cached;
+
+    throw error;
+  }
+}
+
+export async function showGame(gameSlug, boardSlug, isCurrent) {
+  let game = getCachedGame(gameSlug);
+  if (!game) {
+    main.replaceChildren("Loading...");
+    game = await getGame(gameSlug);
+  }
+
+  if (!isCurrent())
+    return;
+
   if (game === null)
     return showMessage("Game not found");
 
@@ -69,23 +111,22 @@ export async function showGame(gameSlug, boardSlug) {
   if (game.boards.length === 0)
     return showMessage("No leaderboards yet");
 
-  let board = game.boards[0];
-  if (boardSlug)
-    board = game.boards.find(gameBoard => gameBoard.slug === boardSlug);
-
+  const board = findBoard(game, boardSlug);
   if (!board)
     return showMessage("Leaderboard not found");
 
-  const leaderboard = await getLeaderboard(game.slug, board.slug);
+  const cached = getCachedLeaderboard(game.slug, board.slug);
+  if (cached)
+    renderGame(game, board, createScores(cached, board.format));
+  else
+    renderGame(game, board, "Loading...");
+
+  const leaderboard = await refreshLeaderboard(game, board, cached);
+  if (!isCurrent())
+    return;
+
   if (leaderboard === null)
     return showMessage("Leaderboard not found");
 
-  main.replaceChildren(createLink("All games", "/"), createElement("h1", game.name));
-  if (game.boards.length > 1)
-    main.append(createTabs(game, board));
-
-  if (leaderboard.entries.length === 0)
-    main.append(createElement("p", "No scores yet"));
-  else
-    main.append(createTable(leaderboard.entries, board.format));
+  renderGame(game, board, createScores(leaderboard, board.format));
 }
