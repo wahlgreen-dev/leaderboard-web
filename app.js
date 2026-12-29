@@ -87,7 +87,7 @@ function createTabs(game, currentBoard) {
 function createTable(entries, format) {
   const table = document.createElement("table");
   const header = table.createTHead().insertRow();
-  for (const title of ["Rank", "Name", "Score", "Achieved"])
+  for (const title of ["Rank", "Name", "Score", "Time"])
     header.append(createElement("th", title));
 
   const body = table.createTBody();
