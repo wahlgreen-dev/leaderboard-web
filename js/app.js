@@ -1,7 +1,7 @@
 import { showGame, showGames, showMessage } from "./pages.js";
 
 const games = [
-  { slug: "mgm", name: "MGM" },
+  { slug: "mgm", name: "Mini Gears: Mayhem" },
   { slug: "test-game", name: "Test Game" }
 ];
 
