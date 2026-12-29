@@ -38,6 +38,25 @@ function formatValue(value, format) {
   return `${minutes}:${String(seconds).padStart(2, "0")}.${String(milliseconds).padStart(3, "0")}`;
 }
 
+function formatAge(date) {
+  const units = [
+    ["year", 31536000],
+    ["month", 2592000],
+    ["day", 86400],
+    ["hour", 3600],
+    ["minute", 60]
+  ];
+  const formatter = new Intl.RelativeTimeFormat("en");
+  const seconds = Math.floor((Date.now() - new Date(date)) / 1000);
+
+  for (const [unit, unitSeconds] of units) {
+    if (seconds >= unitSeconds)
+      return formatter.format(-Math.floor(seconds / unitSeconds), unit);
+  }
+
+  return "just now";
+}
+
 function showMessage(message) {
   main.replaceChildren(createElement("p", message), createLink("All games", "/"));
 }
@@ -68,7 +87,7 @@ function createTabs(game, currentBoard) {
 function createTable(entries, format) {
   const table = document.createElement("table");
   const header = table.createTHead().insertRow();
-  for (const title of ["Rank", "Name", "Score"])
+  for (const title of ["Rank", "Name", "Score", "Achieved"])
     header.append(createElement("th", title));
 
   const body = table.createTBody();
@@ -77,6 +96,7 @@ function createTable(entries, format) {
     row.insertCell().textContent = entry.rank;
     row.insertCell().textContent = entry.displayName;
     row.insertCell().textContent = formatValue(entry.value, format);
+    row.insertCell().textContent = formatAge(entry.achievedAt);
   }
 
   return table;
