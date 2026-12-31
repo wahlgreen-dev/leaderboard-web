@@ -1,4 +1,4 @@
-import { getCachedGame, getCachedLeaderboard, getGame, getLeaderboard } from "./api.js";
+import { getCachedGame, getCachedGames, getCachedLeaderboard, getGame, getGames, getLeaderboard } from "./api.js";
 import { formatAge, formatValue } from "./format.js";
 
 const main = document.querySelector("main");
@@ -15,22 +15,27 @@ function createLink(text, url) {
   return link;
 }
 
-function createTabs(game, currentBoard) {
-  const tabs = document.createElement("p");
+function createBackButton() {
+  const button = createLink("All games", "/");
+  button.className = "button";
+  return button;
+}
+
+function createBoardSelect(game, currentBoard) {
+  const select = document.createElement("select");
+  select.ariaLabel = "Leaderboard";
   for (const board of game.boards) {
-    if (board === currentBoard)
-      tabs.append(createElement("strong", board.name), " ");
-    else
-      tabs.append(createLink(board.name, `/${game.slug}/${board.slug}`), " ");
+    const isCurrent = board === currentBoard;
+    select.add(new Option(board.name, `/${game.slug}/${board.slug}`, isCurrent, isCurrent));
   }
 
-  return tabs;
+  return select;
 }
 
 function createTable(entries, format) {
   const table = document.createElement("table");
   const header = table.createTHead().insertRow();
-  for (const title of ["Rank", "Name", "Score", "Time"])
+  for (const title of ["#", "Name", "Score", "Time"])
     header.append(createElement("th", title));
 
   const body = table.createTBody();
@@ -45,20 +50,38 @@ function createTable(entries, format) {
   return table;
 }
 
-export function showMessage(message) {
-  main.replaceChildren(createElement("p", message), createLink("All games", "/"));
+function createHeader(title) {
+  const header = document.createElement("header");
+  header.append(createElement("h1", title));
+  return header;
 }
 
-export function showGames(games) {
-  document.title = "Leaderboards";
+function createSection(...content) {
+  const section = document.createElement("section");
+  section.append(...content);
+  return section;
+}
+
+function showLoading() {
+  main.replaceChildren(createSection(createElement("p", "Loading...")));
+}
+
+export function showMessage(message) {
+  main.replaceChildren(createSection(createElement("p", message), createBackButton()));
+}
+
+function renderGames(games) {
   const list = document.createElement("ul");
   for (const game of games) {
     const item = document.createElement("li");
-    item.append(createLink(game.name, `/${game.slug}`));
+    const link = createLink("", `/${game.slug}`);
+    link.append(createElement("span", game.name));
+    item.dataset.game = game.slug;
+    item.append(link);
     list.append(item);
   }
 
-  main.replaceChildren(createElement("h1", "Leaderboards"), list);
+  main.replaceChildren(createHeader("Leaderboards"), list);
 }
 
 function findBoard(game, boardSlug) {
@@ -69,11 +92,17 @@ function findBoard(game, boardSlug) {
 }
 
 function renderGame(game, board, content) {
-  main.replaceChildren(createLink("All games", "/"), createElement("h1", game.name));
-  if (game.boards.length > 1)
-    main.append(createTabs(game, board));
+  const hadFocus = document.activeElement.matches("select");
+  const header = createHeader(game.name);
+  header.prepend(createBackButton());
 
-  main.append(content);
+  const section = createSection(content);
+  if (game.boards.length > 1)
+    section.prepend(createBoardSelect(game, board));
+
+  main.replaceChildren(header, section);
+  if (hadFocus)
+    section.querySelector("select")?.focus();
 }
 
 function createScores(leaderboard, format) {
@@ -83,9 +112,9 @@ function createScores(leaderboard, format) {
   return createTable(leaderboard.entries, format);
 }
 
-async function refreshLeaderboard(game, board, cached) {
+async function refresh(load, cached) {
   try {
-    return await getLeaderboard(game.slug, board.slug);
+    return await load();
   } catch (error) {
     if (cached)
       return cached;
@@ -94,10 +123,23 @@ async function refreshLeaderboard(game, board, cached) {
   }
 }
 
+export async function showGames(isCurrent) {
+  document.title = "Leaderboards";
+  const cached = getCachedGames();
+  if (cached)
+    renderGames(cached);
+  else
+    showLoading();
+
+  const games = await refresh(getGames, cached);
+  if (isCurrent())
+    renderGames(games);
+}
+
 export async function showGame(gameSlug, boardSlug, isCurrent) {
   let game = getCachedGame(gameSlug);
   if (!game) {
-    main.replaceChildren("Loading...");
+    showLoading();
     game = await getGame(gameSlug);
   }
 
@@ -119,9 +161,9 @@ export async function showGame(gameSlug, boardSlug, isCurrent) {
   if (cached)
     renderGame(game, board, createScores(cached, board.format));
   else
-    renderGame(game, board, "Loading...");
+    renderGame(game, board, createElement("p", "Loading..."));
 
-  const leaderboard = await refreshLeaderboard(game, board, cached);
+  const leaderboard = await refresh(() => getLeaderboard(game.slug, board.slug), cached);
   if (!isCurrent())
     return;
 

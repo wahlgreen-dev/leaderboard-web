@@ -5,13 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <title>Leaderboards</title>
+  <link rel="stylesheet" href="/css/themes.css">
+  <link rel="stylesheet" href="/css/style.css">
   <link rel="preconnect" href="https://api.wahlgreen.dev" crossorigin>
   <link rel="modulepreload" href="/js/pages.js">
   <link rel="modulepreload" href="/js/api.js">
   <link rel="modulepreload" href="/js/format.js">
+  <script>document.documentElement.dataset.game = location.pathname.split("/")[1];</script>
   <script src="/js/app.js" type="module"></script>
 </head>
 <body>
-  <main>Loading...</main>
+  <main><section><p>Loading...</p></section></main>
 </body>
 </html>

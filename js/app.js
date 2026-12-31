@@ -1,10 +1,5 @@
 import { showGame, showGames, showMessage } from "./pages.js";
 
-const games = [
-  { slug: "mgm", name: "Mini Gears: Mayhem" },
-  { slug: "test-game", name: "Test Game" }
-];
-
 let latestVisit = 0;
 
 async function showPage() {
@@ -17,14 +12,23 @@ async function showPage() {
 
   try {
     const [gameSlug, boardSlug] = location.pathname.split("/").filter(Boolean).map(decodeURIComponent);
-    if (!gameSlug)
-      return showGames(games);
-
-    await showGame(gameSlug, boardSlug, isCurrent);
+    document.documentElement.dataset.game = gameSlug ?? "";
+    if (gameSlug)
+      await showGame(gameSlug, boardSlug, isCurrent);
+    else
+      await showGames(isCurrent);
   } catch {
     if (isCurrent())
       showMessage("Could not load the leaderboard");
   }
+}
+
+function visit(path) {
+  if (path !== location.pathname)
+    history.pushState(null, "", path);
+
+  scrollTo(0, 0);
+  showPage();
 }
 
 function openLink(event) {
@@ -36,13 +40,14 @@ function openLink(event) {
     return;
 
   event.preventDefault();
-  if (link.pathname !== location.pathname)
-    history.pushState(null, "", link.href);
+  visit(link.pathname);
+}
 
-  scrollTo(0, 0);
-  showPage();
+function openBoard(event) {
+  visit(event.target.value);
 }
 
 document.addEventListener("click", openLink);
+document.addEventListener("change", openBoard);
 addEventListener("popstate", showPage);
 showPage();

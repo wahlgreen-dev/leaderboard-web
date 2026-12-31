@@ -22,6 +22,14 @@ function leaderboardPath(gameSlug, boardSlug) {
   return `${gameSlug}/${boardSlug}?limit=100`;
 }
 
+export function getCachedGames() {
+  return cache.get("");
+}
+
+export function getGames() {
+  return fetchJson("");
+}
+
 export function getCachedGame(gameSlug) {
   return cache.get(gamePath(gameSlug));
 }
