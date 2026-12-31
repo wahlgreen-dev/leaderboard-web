@@ -56,6 +56,23 @@ h1 {
   overflow-wrap: anywhere;
 }
 
+[data-game=""] header {
+  display: block;
+  margin-bottom: 0;
+  padding: 1.5rem 0;
+  background: none;
+}
+
+[data-game=""] h1 {
+  justify-self: start;
+  color: var(--text);
+  font-size: min(4rem, 13vw);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  text-align: left;
+}
+
 a {
   color: var(--accent);
   text-decoration: none;
