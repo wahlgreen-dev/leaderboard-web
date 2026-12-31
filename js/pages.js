@@ -21,12 +21,19 @@ function createBackButton() {
   return button;
 }
 
+function getBoardUrl(game, board) {
+  if (window.domainGame)
+    return `/${board.slug}`;
+
+  return `/${game.slug}/${board.slug}`;
+}
+
 function createBoardSelect(game, currentBoard) {
   const select = document.createElement("select");
   select.ariaLabel = "Leaderboard";
   for (const board of game.boards) {
     const isCurrent = board === currentBoard;
-    select.add(new Option(board.name, `/${game.slug}/${board.slug}`, isCurrent, isCurrent));
+    select.add(new Option(board.name, getBoardUrl(game, board), isCurrent, isCurrent));
   }
 
   return select;
@@ -67,7 +74,11 @@ function showLoading() {
 }
 
 export function showMessage(message) {
-  main.replaceChildren(createSection(createElement("p", message), createBackButton()));
+  const section = createSection(createElement("p", message));
+  if (!window.domainGame)
+    section.append(createBackButton());
+
+  main.replaceChildren(section);
 }
 
 function renderGames(games) {
@@ -94,7 +105,8 @@ function findBoard(game, boardSlug) {
 function renderGame(game, board, content) {
   const hadFocus = document.activeElement.matches("select");
   const header = createHeader(game.name);
-  header.prepend(createBackButton());
+  if (!window.domainGame)
+    header.prepend(createBackButton());
 
   const section = createSection(content);
   if (game.boards.length > 1)

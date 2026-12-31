@@ -11,7 +11,11 @@
   <link rel="modulepreload" href="/js/pages.js">
   <link rel="modulepreload" href="/js/api.js">
   <link rel="modulepreload" href="/js/format.js">
-  <script>document.documentElement.dataset.game = location.pathname.split("/")[1];</script>
+  <script>
+    const gameDomains = { "mgm.pentafloat.com": "mgm" };
+    window.domainGame = gameDomains[location.hostname];
+    document.documentElement.dataset.game = window.domainGame ?? location.pathname.split("/")[1];
+  </script>
   <script src="/js/app.js" type="module"></script>
 </head>
 <body>

@@ -11,7 +11,11 @@ async function showPage() {
   }
 
   try {
-    const [gameSlug, boardSlug] = location.pathname.split("/").filter(Boolean).map(decodeURIComponent);
+    const path = location.pathname.split("/").filter(Boolean).map(decodeURIComponent);
+    if (window.domainGame)
+      path.unshift(window.domainGame);
+
+    const [gameSlug, boardSlug] = path;
     document.documentElement.dataset.game = gameSlug ?? "";
     if (gameSlug)
       await showGame(gameSlug, boardSlug, isCurrent);
