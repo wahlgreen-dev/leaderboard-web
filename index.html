@@ -12,17 +12,25 @@
   <meta property="og:image" content="https://leaderboard.wahlgreen.dev/images/preview.png">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/images/default-icon.png">
+  <script>
+    const gameDomains = { "mgm.pentafloat.com": "mgm" };
+    window.domainGame = gameDomains[location.hostname];
+    const currentGame = window.domainGame ?? location.pathname.split("/")[1];
+    document.documentElement.dataset.game = currentGame;
+
+    const preload = document.createElement("link");
+    preload.rel = "preload";
+    preload.as = "fetch";
+    preload.crossOrigin = "anonymous";
+    preload.href = `https://api.wahlgreen.dev/leaderboard/${currentGame}`;
+    document.head.append(preload);
+  </script>
   <link rel="stylesheet" href="/css/themes.css">
   <link rel="stylesheet" href="/css/style.css">
   <link rel="preconnect" href="https://api.wahlgreen.dev" crossorigin>
   <link rel="modulepreload" href="/js/pages.js">
   <link rel="modulepreload" href="/js/api.js">
   <link rel="modulepreload" href="/js/format.js">
-  <script>
-    const gameDomains = { "mgm.pentafloat.com": "mgm" };
-    window.domainGame = gameDomains[location.hostname];
-    document.documentElement.dataset.game = window.domainGame ?? location.pathname.split("/")[1];
-  </script>
   <script src="/js/app.js" type="module"></script>
 </head>
 <body>
