@@ -136,7 +136,7 @@ async function refresh(load, cached) {
 }
 
 export async function showGames(isCurrent) {
-  document.title = "Leaderboards";
+  document.title = "Wahlgreen Leaderboards";
   const cached = getCachedGames();
   if (cached)
     renderGames(cached);
