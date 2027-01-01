@@ -5,6 +5,7 @@
   --accent: #5fd09a;
   --background-image: url("/images/default.svg");
   --logo: normal;
+  --icon: "/images/default-icon.png";
   --font: "Segoe UI", system-ui, sans-serif;
 }
 
@@ -15,4 +16,5 @@
   --accent: #fed630;
   --background-image: url("/images/mgm.jpg");
   --logo: url("/images/mgm-logo.png");
+  --icon: "/images/mgm-icon.jpg";
 }

@@ -2,6 +2,12 @@ import { showGame, showGames, showMessage } from "./pages.js";
 
 let latestVisit = 0;
 
+function setTheme(gameSlug) {
+  document.documentElement.dataset.game = gameSlug;
+  const icon = getComputedStyle(document.documentElement).getPropertyValue("--icon");
+  document.querySelector("link[rel=icon]").href = icon.replaceAll('"', "");
+}
+
 async function showPage() {
   latestVisit++;
   const visit = latestVisit;
@@ -16,7 +22,7 @@ async function showPage() {
       path.unshift(window.domainGame);
 
     const [gameSlug, boardSlug] = path;
-    document.documentElement.dataset.game = gameSlug ?? "";
+    setTheme(gameSlug ?? "");
     if (gameSlug)
       await showGame(gameSlug, boardSlug, isCurrent);
     else
