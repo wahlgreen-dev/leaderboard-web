@@ -39,19 +39,27 @@ function createBoardSelect(game, currentBoard) {
   return select;
 }
 
+function createCell(tag, text, column) {
+  const cell = createElement(tag, text);
+  cell.className = column;
+  return cell;
+}
+
 function createTable(entries, format) {
   const table = document.createElement("table");
   const header = table.createTHead().insertRow();
-  for (const title of ["#", "Name", "Score", "Time"])
-    header.append(createElement("th", title));
+  header.append(createCell("th", "#", "rank"));
+  header.append(createCell("th", "Name", "name"));
+  header.append(createCell("th", "Score", "score"));
+  header.append(createCell("th", "Time", "time"));
 
   const body = table.createTBody();
   for (const entry of entries) {
     const row = body.insertRow();
-    row.insertCell().textContent = entry.rank;
-    row.insertCell().textContent = entry.displayName;
-    row.insertCell().textContent = formatValue(entry.value, format);
-    row.insertCell().textContent = formatAge(entry.achievedAt);
+    row.append(createCell("td", entry.rank, "rank"));
+    row.append(createCell("td", entry.displayName, "name"));
+    row.append(createCell("td", formatValue(entry.value, format), "score"));
+    row.append(createCell("td", formatAge(entry.achievedAt), "time"));
   }
 
   return table;
@@ -85,8 +93,13 @@ function renderGames(games) {
   const list = document.createElement("ul");
   for (const game of games) {
     const item = document.createElement("li");
+    const logo = createElement("span", game.name);
+    logo.className = "logo";
+
     const link = createLink("", `/${game.slug}`);
-    link.append(createElement("span", game.name));
+    link.className = "banner";
+    link.append(logo);
+
     item.dataset.game = game.slug;
     item.append(link);
     list.append(item);
