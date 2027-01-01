@@ -19,7 +19,7 @@ body::before {
   position: fixed;
   inset: 0;
   z-index: -1;
-  background: color-mix(in srgb, var(--panel) 65%, black) var(--background-image) center / cover;
+  background: color-mix(in srgb, var(--panel) 65%, black) var(--background-image) var(--background-position) / cover;
 }
 
 main {
