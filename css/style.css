@@ -94,14 +94,51 @@ select:hover {
   background: color-mix(in srgb, var(--accent) 85%, white);
 }
 
+.button:disabled {
+  opacity: 0.6;
+}
+
 section > .button,
-section > select {
+.show-more {
   display: inline-block;
-  max-width: calc(100% - 1.5rem);
   margin: 0.75rem;
 }
 
-section > p {
+.show-more {
+  display: block;
+  margin-inline: auto;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 0.75rem;
+}
+
+.toolbar select {
+  max-width: 100%;
+}
+
+input {
+  flex: 1;
+  min-width: 9rem;
+  max-width: 14rem;
+  margin-left: auto;
+  padding: 0.4rem 0.75rem;
+  border: 0;
+  border-radius: 4px;
+  background: rgb(0 0 0 / 35%);
+  color: var(--text);
+  font: inherit;
+}
+
+input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+section p {
   margin: 0;
   padding: 0.75rem;
 }

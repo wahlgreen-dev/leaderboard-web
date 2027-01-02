@@ -18,8 +18,15 @@ function gamePath(gameSlug) {
   return encodeURIComponent(gameSlug);
 }
 
-function leaderboardPath(gameSlug, boardSlug) {
-  return `${gameSlug}/${boardSlug}?limit=100`;
+function leaderboardPath(gameSlug, boardSlug, search, offset) {
+  const query = new URLSearchParams({ limit: 100 });
+  if (search)
+    query.set("search", search);
+
+  if (offset)
+    query.set("offset", offset);
+
+  return `${gameSlug}/${boardSlug}?${query}`;
 }
 
 export function getCachedGames() {
@@ -38,10 +45,10 @@ export function getGame(gameSlug) {
   return fetchJson(gamePath(gameSlug));
 }
 
-export function getCachedLeaderboard(gameSlug, boardSlug) {
-  return cache.get(leaderboardPath(gameSlug, boardSlug));
+export function getCachedLeaderboard(gameSlug, boardSlug, search) {
+  return cache.get(leaderboardPath(gameSlug, boardSlug, search));
 }
 
-export function getLeaderboard(gameSlug, boardSlug) {
-  return fetchJson(leaderboardPath(gameSlug, boardSlug));
+export function getLeaderboard(gameSlug, boardSlug, search, offset) {
+  return fetchJson(leaderboardPath(gameSlug, boardSlug, search, offset));
 }

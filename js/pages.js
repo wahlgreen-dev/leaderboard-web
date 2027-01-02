@@ -1,13 +1,8 @@
-import { getCachedGame, getCachedGames, getCachedLeaderboard, getGame, getGames, getLeaderboard } from "./api.js";
-import { formatAge, formatValue } from "./format.js";
+import { getCachedGame, getCachedGames, getGame, getGames } from "./api.js";
+import { createBoardView } from "./board.js";
+import { createElement, createLoading, refresh } from "./elements.js";
 
 const main = document.querySelector("main");
-
-function createElement(tag, text) {
-  const element = document.createElement(tag);
-  element.textContent = text;
-  return element;
-}
 
 function createLink(text, url) {
   const link = createElement("a", text);
@@ -39,32 +34,6 @@ function createBoardSelect(game, currentBoard) {
   return select;
 }
 
-function createCell(tag, text, column) {
-  const cell = createElement(tag, text);
-  cell.className = column;
-  return cell;
-}
-
-function createTable(entries, format) {
-  const table = document.createElement("table");
-  const header = table.createTHead().insertRow();
-  header.append(createCell("th", "#", "rank"));
-  header.append(createCell("th", "Name", "name"));
-  header.append(createCell("th", "Score", "score"));
-  header.append(createCell("th", "Time", "time"));
-
-  const body = table.createTBody();
-  for (const entry of entries) {
-    const row = body.insertRow();
-    row.append(createCell("td", entry.rank, "rank"));
-    row.append(createCell("td", entry.displayName, "name"));
-    row.append(createCell("td", formatValue(entry.value, format), "score"));
-    row.append(createCell("td", formatAge(entry.achievedAt), "time"));
-  }
-
-  return table;
-}
-
 function createHeader(title) {
   const header = document.createElement("header");
   header.append(createElement("h1", title));
@@ -78,7 +47,7 @@ function createSection(...content) {
 }
 
 function showLoading() {
-  main.replaceChildren(createSection(createElement("p", "Loading...")));
+  main.replaceChildren(createSection(createLoading()));
 }
 
 export function showMessage(message) {
@@ -115,37 +84,19 @@ function findBoard(game, boardSlug) {
   return game.boards.find(board => board.slug === boardSlug);
 }
 
-function renderGame(game, board, content) {
+function renderGame(game, board) {
   const hadFocus = document.activeElement.matches("select");
   const header = createHeader(game.name);
   if (!window.domainGame)
     header.prepend(createBackButton());
 
-  const section = createSection(content);
-  if (game.boards.length > 1)
-    section.prepend(createBoardSelect(game, board));
-
-  main.replaceChildren(header, section);
+  const select = game.boards.length > 1 ? createBoardSelect(game, board) : null;
+  const view = createBoardView(game, board, select);
+  main.replaceChildren(header, createSection(...view.elements));
   if (hadFocus)
-    section.querySelector("select")?.focus();
-}
+    select?.focus();
 
-function createScores(leaderboard, format) {
-  if (leaderboard.entries.length === 0)
-    return createElement("p", "No scores yet");
-
-  return createTable(leaderboard.entries, format);
-}
-
-async function refresh(load, cached) {
-  try {
-    return await load();
-  } catch (error) {
-    if (cached)
-      return cached;
-
-    throw error;
-  }
+  return view;
 }
 
 export async function showGames(isCurrent) {
@@ -182,18 +133,8 @@ export async function showGame(gameSlug, boardSlug, isCurrent) {
   if (!board)
     return showMessage("Leaderboard not found");
 
-  const cached = getCachedLeaderboard(game.slug, board.slug);
-  if (cached)
-    renderGame(game, board, createScores(cached, board.format));
-  else
-    renderGame(game, board, createElement("p", "Loading..."));
-
-  const leaderboard = await refresh(() => getLeaderboard(game.slug, board.slug), cached);
-  if (!isCurrent())
-    return;
-
-  if (leaderboard === null)
-    return showMessage("Leaderboard not found");
-
-  renderGame(game, board, createScores(leaderboard, board.format));
+  const view = renderGame(game, board);
+  const leaderboard = await view.load();
+  if (leaderboard === null && isCurrent())
+    showMessage("Leaderboard not found");
 }

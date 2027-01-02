@@ -54,6 +54,9 @@ function openLink(event) {
 }
 
 function openBoard(event) {
+  if (!event.target.matches("select"))
+    return;
+
   visit(event.target.value);
 }
 
