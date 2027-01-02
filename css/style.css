@@ -82,7 +82,8 @@ select {
   padding: 0.4rem 0.75rem;
   border: 0;
   border-radius: 4px;
-  background: var(--accent);
+  --button: var(--accent);
+  background: var(--button);
   color: var(--panel);
   font: inherit;
   font-weight: 600;
@@ -91,7 +92,7 @@ select {
 
 .button:hover,
 select:hover {
-  background: color-mix(in srgb, var(--accent) 85%, white);
+  --button: color-mix(in srgb, var(--accent) 85%, white);
 }
 
 .button:disabled {
@@ -141,6 +142,10 @@ input::placeholder {
 section p {
   margin: 0;
   padding: 0.75rem;
+}
+
+select {
+  background: linear-gradient(var(--button), var(--button)) var(--panel);
 }
 
 option {
