@@ -8,7 +8,7 @@ export function formatValue(value, format) {
   return `${minutes}:${String(seconds).padStart(2, "0")}.${String(milliseconds).padStart(3, "0")}`;
 }
 
-export function formatAge(date) {
+export function formatAge(date, style) {
   const units = [
     ["year", 31536000],
     ["month", 2592000],
@@ -16,7 +16,7 @@ export function formatAge(date) {
     ["hour", 3600],
     ["minute", 60]
   ];
-  const formatter = new Intl.RelativeTimeFormat("en");
+  const formatter = new Intl.RelativeTimeFormat("en", { style });
   const seconds = Math.floor((Date.now() - new Date(date)) / 1000);
 
   for (const [unit, unitSeconds] of units) {

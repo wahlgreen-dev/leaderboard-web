@@ -10,8 +10,23 @@ function createCell(tag, text, column) {
   return cell;
 }
 
+function createAgeCell(date) {
+  const long = createElement("span", formatAge(date, "long"));
+  long.className = "long-age";
+
+  const short = createElement("span", formatAge(date, "narrow"));
+  short.className = "short-age";
+
+  const cell = createCell("td", "", "time");
+  cell.append(long, short);
+  return cell;
+}
+
 function createTable(entries, format) {
   const table = document.createElement("table");
+  const highestRank = entries.at(-1).rank;
+  table.style.setProperty("--rank-digits", String(highestRank).length);
+
   const header = table.createTHead().insertRow();
   header.append(createCell("th", "#", "rank"));
   header.append(createCell("th", "Name", "name"));
@@ -24,7 +39,7 @@ function createTable(entries, format) {
     row.append(createCell("td", entry.rank, "rank"));
     row.append(createCell("td", entry.displayName, "name"));
     row.append(createCell("td", formatValue(entry.value, format), "score"));
-    row.append(createCell("td", formatAge(entry.achievedAt), "time"));
+    row.append(createAgeCell(entry.achievedAt));
   }
 
   return table;
