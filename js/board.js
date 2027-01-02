@@ -24,8 +24,8 @@ function createAgeCell(date) {
 
 function createTable(entries, format) {
   const table = document.createElement("table");
-  const highestRank = entries.at(-1).rank;
-  table.style.setProperty("--rank-digits", String(highestRank).length);
+  if (entries.at(-1).rank > 999)
+    table.className = "long-ranks";
 
   const header = table.createTHead().insertRow();
   header.append(createCell("th", "#", "rank"));
